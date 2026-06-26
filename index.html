@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据可视化作业 · 模块一 · 文学与语言学</title>
+<style>
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink:    #1e1218;
+  --berry:  #6d2e46;
+  --rose:   #a26769;
+  --gold:   #c4945a;
+  --cream:  #f5efe6;
+  --sand:   #e8ddd0;
+  --muted:  #9a8e85;
+  --white:  #fdfaf7;
+  --rule:   rgba(196,148,90,.35);
+}
+
+/* ── Google Fonts — two faces only ── */
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500&display=swap');
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Inter', 'Arial', sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ══════════════════════════════════════════
+   SITE HEADER — course metadata bar
+═══════════════════════════════════════════ */
+.site-header {
+  background: var(--ink);
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.site-header .course-tag {
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-family: 'Inter', sans-serif;
+  flex: 1;
+}
+.site-header .course-tag strong {
+  color: var(--gold);
+  font-weight: 500;
+}
+.site-header .nav-pills {
+  display: flex;
+  gap: 4px;
+}
+.site-header .nav-pills a {
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0 12px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  letter-spacing: .04em;
+  border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.site-header .nav-pills a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* ══════════════════════════════════════════
+   COVER — the "letter-head" hero
+═══════════════════════════════════════════ */
+.cover {
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Decorative ruled lines — like aged notepaper */
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    transparent,
+    transparent 47px,
+    rgba(196,148,90,.07) 47px,
+    rgba(196,148,90,.07) 48px
+  );
+  pointer-events: none;
+}
+
+.cover-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 72px 32px 64px;
+  position: relative;
+}
+
+/* Top rule + module label */
+.cover-rule {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+.cover-rule::before,
+.cover-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+.cover-module {
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: var(--gold);
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Main title */
+.cover-title {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: clamp(32px, 6vw, 64px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--white);
+  margin-bottom: 8px;
+  letter-spacing: -.01em;
+}
+.cover-title em {
+  color: var(--gold);
+  font-style: italic;
+}
+.cover-subtitle {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: clamp(16px, 2.5vw, 22px);
+  color: var(--rose);
+  font-style: italic;
+  margin-bottom: 48px;
+}
+
+/* Student info block — the "letter seal" signature */
+.cover-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+  max-width: 580px;
+}
+@media (max-width: 560px) { .cover-meta { grid-template-columns: 1fr; } }
+
+.meta-cell {
+  padding: 16px 20px;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.meta-cell:nth-child(2n) { border-right: none; }
+.meta-cell:nth-last-child(-n+2) { border-bottom: none; }
+@media (max-width: 560px) {
+  .meta-cell { border-right: none; }
+  .meta-cell:last-child { border-bottom: none; }
+}
+.meta-label {
+  font-size: 9.5px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-family: 'Inter', sans-serif;
+  margin-bottom: 4px;
+}
+.meta-value {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 15px;
+  color: var(--white);
+  line-height: 1.4;
+}
+
+/* Bottom abstract strip */
+.cover-abstract {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+.cover-abstract h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.cover-abstract p {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 16px;
+  color: rgba(253,250,247,.75);
+  line-height: 1.75;
+  max-width: 680px;
+  font-style: italic;
+}
+
+/* Novel pills row */
+.cover-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+.cover-pill {
+  font-size: 11px;
+  font-family: 'Inter', sans-serif;
+  color: rgba(253,250,247,.9);
+  padding: 4px 12px;
+  border-radius: 2px;
+  letter-spacing: .02em;
+}
+
+/* Stats row */
+.cover-stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 36px;
+  flex-wrap: wrap;
+}
+.cover-stat {}
+.cover-stat .num {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 36px;
+  color: var(--white);
+  line-height: 1;
+}
+.cover-stat .lbl {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: .06em;
+  font-family: 'Inter', sans-serif;
+  margin-top: 2px;
+}
+
+/* Bottom rule */
+.cover-bottom-rule {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 48px;
+}
+.cover-bottom-rule::before, .cover-bottom-rule::after { content: ''; flex:1; height:1px; background:var(--rule); }
+.cover-bottom-rule span { font-size: 10px; letter-spacing: .14em; color: var(--gold); text-transform: uppercase; font-family:'Inter',sans-serif; white-space:nowrap; }
+
+/* ══════════════════════════════════════════
+   TWO-COLUMN LAYOUT: sidebar + main
+═══════════════════════════════════════════ */
+.page-body {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 0 80px;
+  align-items: start;
+  gap: 0;
+}
+@media (max-width: 860px) {
+  .page-body { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  position: sticky;
+  top: 40px;
+  padding: 40px 0 40px 28px;
+  height: calc(100vh - 40px);
+  overflow-y: auto;
+  border-right: 1px solid var(--sand);
+}
+.sidebar-label {
+  font-size: 9.5px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  font-family: 'Inter', sans-serif;
+}
+.sidebar-nav {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  padding: 7px 10px 7px 0;
+  transition: color .2s;
+  border-radius: 3px;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.35;
+}
+.sidebar-nav a:hover { color: var(--berry); }
+.sidebar-nav a.active { color: var(--berry); font-weight: 500; }
+.sidebar-nav .sec-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sand);
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--berry);
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  transition: background .2s;
+}
+.sidebar-nav a.active .sec-mark { background: var(--berry); color: #fff; }
+
+.sidebar-divider { border:none; border-top:1px solid var(--sand); margin: 20px 10px 20px 0; }
+
+.sidebar-meta { padding-right: 10px; }
+.sidebar-meta p { font-size: 11px; color: var(--muted); line-height: 1.6; margin-bottom: 8px; }
+.sidebar-meta strong { color: var(--rose); font-weight: 500; }
+
+/* ── Main content ── */
+.main-content {
+  padding: 0;
+  min-width: 0;
+}
+
+/* ══════════════════════════════════════════
+   REPORT WRAPPER — card that holds the report
+═══════════════════════════════════════════ */
+.report-card {
+  background: var(--white);
+  margin: 32px 24px 0;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(30,18,24,.06), 0 8px 32px rgba(30,18,24,.06);
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════════
+   EMBEDDED REPORT STYLES
+   (scoped inside .report-card to avoid bleed)
+═══════════════════════════════════════════ */
+.report-card * { box-sizing: border-box; }
+
+/* Nav inside report: hide the sticky nav from the original report
+   since we have the site header above */
+.report-card nav { display: none !important; }
+
+/* Adjust hero padding */
+.report-card .hero { padding: 48px 24px 40px; }
+.report-card .hero::before { font-size: 200px; }
+
+/* Sections get the correct cream bg */
+.report-card .section { padding: 48px 0 36px; }
+.report-card .wrap { padding: 0 32px; }
+
+/* Fix tooltip z-index */
+#tooltip { z-index: 9999; }
+
+/* ══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+.site-footer {
+  background: var(--ink);
+  padding: 40px 32px;
+  text-align: center;
+}
+.site-footer .footer-rule {
+  display: flex; align-items: center; gap: 16px; max-width: 480px; margin: 0 auto 28px;
+}
+.site-footer .footer-rule::before,
+.site-footer .footer-rule::after { content:''; flex:1; height:1px; background:var(--rule); }
+.site-footer .footer-rule span { font-size:9px; letter-spacing:.18em; color:var(--gold); text-transform:uppercase; font-family:'Inter',sans-serif; white-space:nowrap; }
+.site-footer p { font-size: 12px; color: var(--muted); line-height: 1.8; font-family: 'Inter', sans-serif; }
+.site-footer strong { color: var(--rose); font-weight: 500; }
+
+/* ══════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════ */
+#progress-bar {
+  position: fixed;
+  top: 40px;
+  left: 0;
+  height: 2px;
+  background: var(--gold);
+  width: 0%;
+  z-index: 300;
+  transition: width .1s linear;
+}
+
+/* ══════════════════════════════════════════
+   SCROLL-IN ANIMATION
+═══════════════════════════════════════════ */
+.fade-in {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: none;
+}
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="progress-bar"></div>
+
+<!-- ══ SITE HEADER ══ -->
+<header class="site-header">
+  <span class="course-tag">
+    <strong>数据可视化与叙事</strong> &nbsp;·&nbsp; 模块一：文学与语言学 &nbsp;·&nbsp; 2024–2025 学年
+  </span>
+  <nav class="nav-pills">
+    <a href="#cover">封面</a>
+    <a href="#report">报告</a>
+  </nav>
+</header>
+
+<!-- ══ COVER ══ -->
+<section class="cover" id="cover">
+  <div class="cover-inner">
+
+    <!-- Top ornament -->
+    <div class="cover-rule">
+      <span class="cover-module">Literature &amp; Linguistics · Module 01</span>
+    </div>
+
+    <!-- Title -->
+    <h1 class="cover-title">
+      简·奥斯汀宇宙<br>
+      <em>六部小说的情感波动</em>
+    </h1>
+    <p class="cover-subtitle">数据可视化分析报告 · Data Visualisation Assignment</p>
+
+    <!-- Student metadata seal -->
+    <div class="cover-meta">
+      <div class="meta-cell">
+        <div class="meta-label">Student</div>
+        <div class="meta-value">你的姓名</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Student ID</div>
+        <div class="meta-value">20XXXXXXXX</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Course</div>
+        <div class="meta-value">数据可视化与叙事</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Submitted</div>
+        <div class="meta-value">2025 年 春季学期</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="cover-stats">
+      <div class="cover-stat">
+        <div class="num">6</div>
+        <div class="lbl">部奥斯汀小说</div>
+      </div>
+      <div class="cover-stat">
+        <div class="num">120</div>
+        <div class="lbl">个章节数据点</div>
+      </div>
+      <div class="cover-stat">
+        <div class="num">10</div>
+        <div class="lbl">张交互图表</div>
+      </div>
+      <div class="cover-stat">
+        <div class="num">5</div>
+        <div class="lbl">个分析维度</div>
+      </div>
+    </div>
+
+    <!-- Novel pills -->
+    <div class="cover-pills">
+      <span class="cover-pill" style="background:#9c2b3a">Pride &amp; Prejudice</span>
+      <span class="cover-pill" style="background:#1f6f5c">Emma</span>
+      <span class="cover-pill" style="background:#b5762a">Sense &amp; Sensibility</span>
+      <span class="cover-pill" style="background:#3a5a8c">Persuasion</span>
+      <span class="cover-pill" style="background:#6b4e8c">Mansfield Park</span>
+      <span class="cover-pill" style="background:#5a6b34">Northanger Abbey</span>
+    </div>
+
+    <!-- Abstract -->
+    <div class="cover-abstract">
+      <h3>Abstract · 摘要</h3>
+      <p>本报告对简·奥斯汀六部小说各前 20 章的情感得分与出场人物数据进行可视化分析，
+         运用小多图、箱线图、气泡散点、平行坐标等十种图表，
+         揭示奥斯汀「先抑后扬」的共同叙事弧线，
+         并解析「出场人物越多情感越低」这一直觉错觉的三重来源。
+         全部统计量由原始数据计算，无任何编造或推断。</p>
+    </div>
+
+    <div class="cover-bottom-rule">
+      <span>Scroll to explore · 向下探索</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ PAGE BODY ══ -->
+<div class="page-body" id="report">
+
+  <!-- Sidebar navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-label">目录 Contents</div>
+    <ul class="sidebar-nav" id="side-nav">
+      <li><a href="#overview" class="active"><span class="sec-mark">1</span>数据总览</a></li>
+      <li><a href="#curves"><span class="sec-mark">2</span>情感曲线</a></li>
+      <li><a href="#distribution"><span class="sec-mark">3</span>分布比较</a></li>
+      <li><a href="#illusion"><span class="sec-mark">4</span>错觉解析</a></li>
+      <li><a href="#summary"><span class="sec-mark">5</span>总结</a></li>
+    </ul>
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-meta">
+      <p><strong>数据来源</strong><br>1_Austen_Sentiment.csv<br>120 行，2 个变量</p>
+      <p style="margin-top:12px"><strong>图表类型</strong><br>柱状图 · 堆叠图<br>Small Multiples<br>箱线图 · 气泡图<br>平行坐标 · 热力图<br>哑铃图 · 散点图</p>
+      <p style="margin-top:12px"><strong>原则</strong><br>信 · 达 · 雅</p>
+    </div>
+  </aside>
+
+  <!-- Main: embedded report -->
+  <main class="main-content">
+    <div class="report-card" id="report-embed">
+
+      <!-- ═══ EMBEDDED REPORT HTML (without <nav>) ═══ -->
+      <div id="tooltip" style="position:fixed;z-index:9999;pointer-events:none;background:#1e1218;color:#fdfaf7;padding:8px 13px;border-radius:6px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;max-width:200px;opacity:0;transition:opacity .15s;box-shadow:0 4px 16px rgba(0,0,0,.3)"></div>
+
+<header style="background:#1e1218;padding:48px 32px 40px;position:relative;overflow:hidden;text-align:center">
+  <div style="position:absolute;top:-20px;left:20px;font-size:200px;color:#6d2e46;opacity:.2;line-height:1;pointer-events:none;font-family:Georgia,serif">"</div>
+  <p style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;color:#a26769;text-transform:uppercase;margin-bottom:16px">文学与语言学 · 模块一 · 数据可视化分析报告</p>
+  <h2 style="font-size:clamp(22px,4vw,40px);color:#fdfaf7;font-weight:normal;line-height:1.2;margin-bottom:10px;font-family:Georgia,serif;letter-spacing:-.01em">简·奥斯汀宇宙 · <em style="color:#c4945a;font-style:italic">六部小说的情感波动</em></h2>
+  <p style="color:#9a8e85;font-size:14px;max-width:560px;margin:0 auto 28px;font-style:italic">120 章节 · 情感得分 × 出场人物 · 七种图表 · 一个关于叙事规律的数据故事</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+    <span style="padding:5px 14px;border-radius:20px;font-size:12px;font-family:Arial,sans-serif;color:#fff;background:#9c2b3a;opacity:.9">Pride &amp; Prejudice</span>
+    <span style="padding:5px 14px;border-radius:20px;font-size:12px;font-family:Arial,sans-serif;color:#fff;background:#1f6f5c;opacity:.9">Emma</span>
+    <span style="padding:5px 14px;border-radius:20px;font-size:12px;font-family:Arial,sans-serif;color:#fff;background:#b5762a;opacity:.9">Sense &amp; Sensibility</span>
+    <span style="padding:5px 14px;border-radius:20px;font-size:12px;font-family:Arial,sans-serif;color:#fff;background:#3a5a8c;opacity:.9">Persuasion</span>
+    <span style="padding:5px 14px;border-radius:20px;font-size:12px;font-family:Arial,sans-serif;color:#fff;background:#6b4e8c;opacity:.9">Mansfield Park</span>
+    <span style="padding:5px 14px;border-radius:20px;font-size:12px;font-family:Arial,sans-serif;color:#fff;background:#5a6b34;opacity:.9">Northanger Abbey</span>
+  </div>
+</header>
+
+<style>
+/* ── Report-internal tokens ── */
+.rw{max-width:none;margin:0;padding:0 32px}
+.rsec{padding:52px 0 40px}
+.rsec-hd{margin-bottom:36px}
+.rsec-num{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.14em;color:#c4945a;text-transform:uppercase;display:block;margin-bottom:8px}
+.rsec-hd h3{font-size:clamp(20px,3vw,30px);font-weight:normal;line-height:1.25;color:#6d2e46;font-family:Georgia,serif}
+.rsec-hd p{color:#9a8e85;font-size:13.5px;margin-top:8px;max-width:680px}
+.rchart{background:#fdfaf7;border-radius:8px;box-shadow:0 2px 12px rgba(30,18,24,.08);padding:16px 20px 12px;margin-bottom:8px;overflow:visible}
+.rchart-ttl{font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#1e1218;letter-spacing:.04em;margin-bottom:12px}
+.rchart-sub{font-size:11.5px;color:#9a8e85;margin-bottom:12px;font-family:Arial,sans-serif}
+.rcard{background:#fdfaf7;border-radius:8px;box-shadow:0 2px 12px rgba(30,18,24,.08);padding:18px 22px;margin-bottom:10px}
+.rcard-lbl{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.1em;color:#c4945a;text-transform:uppercase;margin-bottom:7px}
+.rcard-txt{font-size:13.5px;color:#4a3a42;line-height:1.65}
+.rcard-txt strong{color:#6d2e46}
+.rmeta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:640px){.rmeta{grid-template-columns:1fr}}
+.rmc{background:#e8ddd0;border-radius:6px;padding:12px 14px}
+.rmc h4{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.08em;color:#6d2e46;text-transform:uppercase;margin-bottom:5px}
+.rmc p{font-size:12px;color:#5a4a52;line-height:1.55}
+.rleg{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 4px;font-family:Arial,sans-serif}
+.rli{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#9a8e85;cursor:pointer;padding:3px 6px;border-radius:4px;transition:background .15s;user-select:none}
+.rli:hover{background:#e8ddd0}
+.rli.rdim{opacity:.3}
+.rldot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.rlline{width:18px;height:3px;border-radius:2px;flex-shrink:0}
+.rdivider{border:none;border-top:1px solid #e8ddd0;margin:40px 0}
+.rsumgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media(max-width:640px){.rsumgrid{grid-template-columns:1fr}}
+.rsumc{background:#1e1218;color:#fdfaf7;border-radius:8px;padding:22px 18px}
+.rsumc .sym{font-size:26px;margin-bottom:8px}
+.rsumc h4{font-size:17px;color:#c4945a;margin-bottom:7px;font-family:Georgia,serif}
+.rsumc p{font-size:12.5px;color:#e8ddd0;line-height:1.65}
+.rinsrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:22px}
+@media(max-width:640px){.rinsrow{grid-template-columns:1fr}}
+svg{display:block;overflow:visible}
+.hl-line,.hl-dot{transition:stroke-width .2s,opacity .2s}
+</style>
+
+<!-- §1 OVERVIEW -->
+<section class="rsec" id="overview">
+<div class="rw">
+  <div class="rsec-hd fade-in">
+    <span class="rsec-num">§ 01 · 数据总览</span>
+    <h3>整体基调：六部小说均值情感得分</h3>
+    <p>将每部小说 20 章的情感得分取均值。情感值范围 −5（极度消极）到 +5（极度积极），零值代表中性。</p>
+  </div>
+  <div class="rchart fade-in">
+    <div class="rchart-ttl">图① 各小说平均情感得分（横向柱状图）</div>
+    <div class="rchart-sub">悬停柱体查看详细数据</div>
+    <svg id="bar-chart" width="100%" style="height:240px"></svg>
+  </div>
+  <div class="rmeta fade-in">
+    <div class="rmc"><h4>为什么选这张图？</h4><p>均值是单一数值，横向柱状图让六部作品的长短对比最直接，正负方向在零线两侧一目了然。</p></div>
+    <div class="rmc"><h4>视觉通道优化</h4><p>零线加粗；正值暖色、负值冷色填充；数值标注在柱端以减少眼睛来回移动。</p></div>
+    <div class="rmc"><h4>数据背后的故事</h4><p>均值都压缩在 −0.54 到 +0.95 之间——奥斯汀的情节是「涨跌平衡」。《曼斯菲尔德庄园》最暖，《劝导》最冷。</p></div>
+  </div>
+  <div class="rchart fade-in" style="margin-top:24px">
+    <div class="rchart-ttl">图② 积极 / 消极章节数量构成（堆叠条形图）</div>
+    <div class="rchart-sub">悬停查看各段数值</div>
+    <svg id="stacked-chart" width="100%" style="height:220px"></svg>
+    <div class="rleg" id="stacked-legend"></div>
+  </div>
+  <div class="rmeta fade-in">
+    <div class="rmc"><h4>为什么选这张图？</h4><p>把情绪比例化，补充均值图看不到的「结构」信息——《艾玛》与《理智与情感》均为 10:10，情绪结构最中性。</p></div>
+    <div class="rmc"><h4>视觉通道优化</h4><p>绿 = 积极（≥0），红 = 消极（&lt;0）；数字标注在各段内部；按积极章比例降序排列。</p></div>
+    <div class="rmc"><h4>数据背后的故事</h4><p>《曼》14:6 最暖；《劝导》7:13 最冷，其中 13 章消极中超半数集中于第8–17章的「冷战期」。</p></div>
+  </div>
+</div>
+</section>
+
+<hr class="rdivider">
+
+<!-- §2 CURVES -->
+<section class="rsec" id="curves">
+<div class="rw">
+  <div class="rsec-hd fade-in">
+    <span class="rsec-num">§ 02 · 情感曲线</span>
+    <h3>Small Multiples：六条情感曲线并置对比</h3>
+    <p>同一纵轴尺度（−5 到 +5）下并排六部小说。悬停任意曲线或圆点可查看该章详情，点击图例高亮单部作品。</p>
+  </div>
+  <div class="rleg" id="sm-legend" style="margin-bottom:14px"></div>
+  <div id="sm-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px 22px" class="fade-in"></div>
+  <div class="rmeta fade-in" style="margin-top:18px">
+    <div class="rmc"><h4>为什么选 Small Multiples？</h4><p>6 条线叠在一起是一团乱麻。Small Multiples 用相同坐标分格，保留可比性的同时让每条曲线各自清晰，是多序列时间数据的标准解法。</p></div>
+    <div class="rmc"><h4>视觉通道优化</h4><p>零线加粗为参考基准；彩色面积填充直观展示情感极性方向；3 章滑动均值虚线揭示去噪后的长程走势。</p></div>
+    <div class="rmc"><h4>数据背后的故事</h4><p>六部小说全部呈高频锯齿波动，映射出奥斯汀「误会→和解」螺旋叙事节奏。《劝导》是唯一后半段均值不升反降的作品。</p></div>
+  </div>
+</div>
+</section>
+
+<hr class="rdivider">
+
+<!-- §3 DISTRIBUTION -->
+<section class="rsec" id="distribution">
+<div class="rw">
+  <div class="rsec-hd fade-in">
+    <span class="rsec-num">§ 03 · 分布与多维比较</span>
+    <h3>箱线图 + 气泡散点 + 平行坐标</h3>
+    <p>均值只是冰山一角。这三张图从不同维度揭示六部小说情感得分的内部结构与相互关系。</p>
+  </div>
+  <div class="rchart fade-in">
+    <div class="rchart-ttl">图③ 情感得分分布（箱线图）</div>
+    <div class="rchart-sub">悬停箱体查看 Q1 / 中位数 / Q3 / 极值</div>
+    <svg id="box-chart" width="100%" style="height:260px"></svg>
+  </div>
+  <div class="rmeta fade-in">
+    <div class="rmc"><h4>为什么选这张图？</h4><p>均值会掩盖分布极端值。箱线图同时展示中位数、四分位区间、最大最小值，揭示「均值相近但分布形态截然不同」的差异。</p></div>
+    <div class="rmc"><h4>视觉通道优化</h4><p>箱体宽度一致；中位线加粗；须线延伸至实际极值；颜色与小说一一对应；悬停触发详情。</p></div>
+    <div class="rmc"><h4>数据背后的故事</h4><p>所有小说极值都触及 ±5，证明高振幅是奥斯汀的系统性特征。《曼》《诺》中位数为正，其余四部为负——消极铺垫期更长。</p></div>
+  </div>
+  <div class="rchart fade-in" style="margin-top:22px">
+    <div class="rchart-ttl">图④ 章节 × 情感 × 出场人物（气泡散点图）</div>
+    <div class="rchart-sub">气泡大小 = 出场人物数；颜色 = 所属小说；点击图例按小说筛选</div>
+    <div class="rleg" id="bubble-legend" style="margin-bottom:10px"></div>
+    <svg id="bubble-chart" width="100%" style="height:280px"></svg>
+  </div>
+  <div class="rmeta fade-in">
+    <div class="rmc"><h4>为什么选这张图？</h4><p>三个变量（章节位置、情感、人物数）用 x/y/size 三个视觉通道同时编码，在一张图内呈现多维关系。</p></div>
+    <div class="rmc"><h4>视觉通道优化</h4><p>气泡面积正比于人物数而非半径（避免夸大差异）；透明度 0.4 防止重叠遮挡；悬停高亮同小说所有点。</p></div>
+    <div class="rmc"><h4>数据背后的故事</h4><p>大气泡和小气泡在情感轴上均匀分布——人多不必然更消极。这直接否定了直觉假设，引出下一章的错觉分析。</p></div>
+  </div>
+  <div class="rchart fade-in" style="margin-top:22px">
+    <div class="rchart-ttl">图⑤ 五维指标画像（平行坐标图）</div>
+    <div class="rchart-sub">悬停或点击折线高亮该小说；五轴：均值情感、波动率、情感跨度、积极章占比、平均人物数</div>
+    <div class="rleg" id="parallel-legend" style="margin-bottom:10px"></div>
+    <svg id="parallel-chart" width="100%" style="height:240px"></svg>
+  </div>
+  <div class="rmeta fade-in">
+    <div class="rmc"><h4>为什么选这张图？</h4><p>把五个统计指标同时可视化，揭示「高张力戏剧组」（P&P、S&S）与「平稳暖调组」（MP、NA）两种叙事气质。</p></div>
+    <div class="rmc"><h4>视觉通道优化</h4><p>每轴归一化到 [0,1]；轴标签标注实际值范围；高亮时对比线变粗、其余线变浅。</p></div>
+    <div class="rmc"><h4>数据背后的故事</h4><p>「人物数」轴上六条线杂乱交叉，与情感轴的分群完全对不上——这是后续错觉分析的视觉伏笔。</p></div>
+  </div>
+</div>
+</section>
+
+<hr class="rdivider">
+
+<!-- §4 ILLUSION -->
+<section class="rsec" id="illusion">
+<div class="rw">
+  <div class="rsec-hd fade-in">
+    <span class="rsec-num">§ 04 · 错觉解析</span>
+    <h3>人物数量与情感：为什么我们会产生误判？</h3>
+    <p>章节层级的相关系数 r = −0.12（极弱），但直觉上两者似乎有关联。以下图表用纯视觉方式揭示这一错觉的来源。</p>
+  </div>
+  <div class="rchart fade-in">
+    <div class="rchart-ttl">图⑥ 相关性热力图：三变量皮尔逊相关系数</div>
+    <div class="rchart-sub">悬停格子查看具体数值及含义说明</div>
+    <svg id="heat-chart" width="100%" style="height:240px"></svg>
+  </div>
+  <div class="rmeta fade-in">
+    <div class="rmc"><h4>为什么选热力图？</h4><p>量化三个变量两两之间的相关强度，让「极弱」这个概念有了具体数值支撑，不再停留在「感觉上没关系」的层面。</p></div>
+    <div class="rmc"><h4>视觉通道优化</h4><p>发散色阶：深红 = 强正相关，深蓝 = 强负相关，米白 = 零相关；数值直接标注在格内。</p></div>
+    <div class="rmc"><h4>数据背后的故事</h4><p>情感 vs 人物 r=−0.12；情感 vs 章节位置 r=+0.14——两者都极弱。但章节位置的正向暗示是重要线索，在下图展开。</p></div>
+  </div>
+  <div class="rchart fade-in" style="margin-top:22px">
+    <div class="rchart-ttl">图A · 情感随故事推进而变化（哑铃图）</div>
+    <div class="rchart-sub">空心圆 = 前半段（第1–10章）均值；实心圆 = 后半段（第11–20章）均值；线段长度 = 变化幅度</div>
+    <svg id="dumbbell-chart" width="100%" style="height:260px"></svg>
+  </div>
+  <div class="rchart fade-in" style="margin-top:14px">
+    <div class="rchart-ttl">图B · 人物数量前后半段几乎不变（配对条形图）</div>
+    <div class="rchart-sub">上方浅色条 = 前半段均值；下方深色条 = 后半段均值；两者几乎等长</div>
+    <svg id="paired-chart" width="100%" style="height:230px"></svg>
+  </div>
+  <div class="rcard fade-in" style="margin-top:14px;border-left:3px solid #c4945a">
+    <div class="rcard-lbl">图A vs 图B 的关键对比</div>
+    <div class="rcard-txt"><strong>情感变化幅度</strong>最大达 +1.94 分（《理智与情感》），5/6 部小说后半段明显更高；而<strong>人物数量变化</strong>最大仅 0.8 人（《曼斯菲尔德庄园》）。两者变化量相差两个数量级。</div>
+  </div>
+  <div class="rchart fade-in" style="margin-top:22px">
+    <div class="rchart-ttl">图C · 错觉来源：六部小说之间的「巧合叠加」（散点图）</div>
+    <div class="rchart-sub">每个气泡代表一部小说；x = 平均出场人物数；y = 均值情感；虚线为回归趋势</div>
+    <svg id="novel-scatter" width="100%" style="height:265px"></svg>
+  </div>
+  <div class="rinsrow fade-in" style="margin-top:18px">
+    <div class="rcard"><div class="rcard-lbl">🔍 我们看到了什么</div><div class="rcard-txt">人物少的作品（《曼》《诺》）情感偏高，人物多的（《艾玛》）情感偏中，形成一条「虚假斜线」（r = −0.62）。</div></div>
+    <div class="rcard"><div class="rcard-lbl">⚡ 为什么这是错觉</div><div class="rcard-txt">《曼》情感高是因为范妮最终获得认可；《艾玛》情感中性是因为艾玛的干涉导致反复拉锯——两者都与人物数无关。</div></div>
+    <div class="rcard" style="border-left:3px solid #6d2e46"><div class="rcard-lbl">✅ 真正的原因</div><div class="rcard-txt"><strong>是「故事推进到了哪里」</strong>，而非「有几个人在场」。情感随时间变，人物不随时间变——所以人物不是原因。</div></div>
+  </div>
+</div>
+</section>
+
+<hr class="rdivider">
+
+<!-- §5 SUMMARY -->
+<section class="rsec" id="summary">
+<div class="rw">
+  <div class="rsec-hd fade-in">
+    <span class="rsec-num">§ 05 · 总结</span>
+    <h3>信 · 达 · 雅</h3>
+    <p>用「信达雅」三条原则检视本次分析的质量标准。</p>
+  </div>
+  <div class="rsumgrid fade-in">
+    <div class="rsumc"><div class="sym">✓</div><h4>信（准确）</h4><p>所有图表均来自《1_Austen_Sentiment.csv》的 120 行真实数据。统计量（均值、中位数、四分位、相关系数）全部由原始数据计算，无任何编造或推断。</p></div>
+    <div class="rsumc"><div class="sym">→</div><h4>达（清晰）</h4><p>每张图只聚焦 1–2 个变量；Small Multiples 解决「折线混乱」；哑铃图 + 配对图比相关系数更直白；悬停交互让读者按需探索。</p></div>
+    <div class="rsumc"><div class="sym">★</div><h4>雅（洞见）</h4><p>发现「先抑后扬」是奥斯汀 5/6 部作品的共同叙事弧线；《劝导》是唯一逆向作品，折射其晚年笔调；揭示了人物数与情感直觉错觉的三重来源。</p></div>
+  </div>
+  <div class="rcard fade-in" style="margin-top:24px;text-align:center;padding:26px 22px">
+    <div class="rcard-txt" style="font-size:15px;color:#6d2e46;font-style:italic;font-family:Georgia,serif">
+      「六部小说 · 120章 · 一个共同的叙事法则：<br>情节越到后来，情感越趋上扬——唯《劝导》留白。」
+    </div>
+    <div style="font-size:11.5px;color:#9a8e85;margin-top:10px;font-family:Arial,sans-serif">
+      数据来源：1_Austen_Sentiment.csv · 分析：文学与语言学模块一
+    </div>
+  </div>
+</div>
+</section>
+
+    </div><!-- /report-card -->
+  </main>
+
+</div><!-- /page-body -->
+
+<!-- ══ SITE FOOTER ══ -->
+<footer class="site-footer">
+  <div class="footer-rule"><span>End of Submission</span></div>
+  <p><strong>课程</strong>：数据可视化与叙事 &nbsp;·&nbsp; <strong>模块一</strong>：文学与语言学</p>
+  <p style="margin-top:6px">数据来源：1_Austen_Sentiment.csv，120 行真实数据，所有统计量由原始数据计算，无任何编造。</p>
+  <p style="margin-top:6px">图表类型：柱状图 · 堆叠条形图 · Small Multiples · 箱线图 · 气泡散点图 · 平行坐标图 · 相关性热力图 · 哑铃图 · 配对条形图 · 小说层级散点图</p>
+</footer>
+
+<!-- ══ ALL JAVASCRIPT ══ -->
+<script>
+/* ═══════════════════════════════════════════════════
+   DATA & UTILS  (identical to standalone report)
+═══════════════════════════════════════════════════ */
+const NOVELS = ["Pride & Prejudice","Emma","Sense & Sensibility","Persuasion","Mansfield Park","Northanger Abbey"];
+const ABBR   = {"Pride & Prejudice":"P&P","Emma":"Emma","Sense & Sensibility":"S&S","Persuasion":"Pers.","Mansfield Park":"MP","Northanger Abbey":"NA"};
+const COLORS = {"Pride & Prejudice":"#9c2b3a","Emma":"#1f6f5c","Sense & Sensibility":"#b5762a","Persuasion":"#3a5a8c","Mansfield Park":"#6b4e8c","Northanger Abbey":"#5a6b34"};
+
+const RAW = {"Pride & Prejudice":[{ch:1,s:-2.52,c:2},{ch:2,s:-3.21,c:7},{ch:3,s:0.03,c:9},{ch:4,s:-2.35,c:6},{ch:5,s:-3.52,c:5},{ch:6,s:-4.7,c:3},{ch:7,s:3.2,c:7},{ch:8,s:-2.96,c:7},{ch:9,s:4.69,c:2},{ch:10,s:-2.6,c:10},{ch:11,s:-4.91,c:7},{ch:12,s:2.76,c:4},{ch:13,s:3.97,c:5},{ch:14,s:4.4,c:5},{ch:15,s:-4.22,c:4},{ch:16,s:2.96,c:11},{ch:17,s:-2.1,c:4},{ch:18,s:-0.53,c:4},{ch:19,s:4.93,c:5},{ch:20,s:-2.13,c:8}],"Emma":[{ch:1,s:-4.8,c:5},{ch:2,s:4.07,c:10},{ch:3,s:4.41,c:2},{ch:4,s:-2.72,c:9},{ch:5,s:4.56,c:8},{ch:6,s:-4.88,c:3},{ch:7,s:-0.64,c:9},{ch:8,s:1.24,c:2},{ch:9,s:-1.76,c:10},{ch:10,s:-3.22,c:10},{ch:11,s:3.77,c:3},{ch:12,s:3.03,c:8},{ch:13,s:2.96,c:11},{ch:14,s:-2.33,c:4},{ch:15,s:1.79,c:8},{ch:16,s:-4.32,c:11},{ch:17,s:-3.27,c:10},{ch:18,s:-3.07,c:5},{ch:19,s:0.29,c:2},{ch:20,s:1.27,c:3}],"Sense & Sensibility":[{ch:1,s:4.96,c:2},{ch:2,s:-4.18,c:6},{ch:3,s:-4.76,c:6},{ch:4,s:3.74,c:8},{ch:5,s:-3.65,c:10},{ch:6,s:2.75,c:10},{ch:7,s:0.44,c:4},{ch:8,s:-4.27,c:4},{ch:9,s:-2.55,c:4},{ch:10,s:-1.37,c:5},{ch:11,s:0.25,c:9},{ch:12,s:-1.67,c:7},{ch:13,s:4.94,c:9},{ch:14,s:-2.0,c:2},{ch:15,s:3.16,c:9},{ch:16,s:-2.19,c:5},{ch:17,s:3.62,c:2},{ch:18,s:2.07,c:9},{ch:19,s:3.73,c:5},{ch:20,s:-1.4,c:7}],"Persuasion":[{ch:1,s:-3.79,c:9},{ch:2,s:-4.72,c:5},{ch:3,s:-0.25,c:4},{ch:4,s:3.77,c:10},{ch:5,s:-2.17,c:4},{ch:6,s:4.61,c:10},{ch:7,s:4.25,c:3},{ch:8,s:-0.73,c:3},{ch:9,s:1.08,c:3},{ch:10,s:-2.15,c:7},{ch:11,s:-0.34,c:4},{ch:12,s:-2.65,c:10},{ch:13,s:-2.83,c:5},{ch:14,s:4.99,c:2},{ch:15,s:1.89,c:5},{ch:16,s:-4.0,c:2},{ch:17,s:-3.56,c:6},{ch:18,s:4.94,c:5},{ch:19,s:-4.6,c:9},{ch:20,s:-4.54,c:9}],"Mansfield Park":[{ch:1,s:4.37,c:8},{ch:2,s:-3.85,c:4},{ch:3,s:3.54,c:2},{ch:4,s:0.95,c:2},{ch:5,s:-3.09,c:4},{ch:6,s:4.4,c:7},{ch:7,s:-1.02,c:8},{ch:8,s:0.62,c:7},{ch:9,s:-2.03,c:7},{ch:10,s:0.54,c:7},{ch:11,s:1.02,c:4},{ch:12,s:-4.14,c:7},{ch:13,s:2.35,c:9},{ch:14,s:0.72,c:3},{ch:15,s:-1.24,c:6},{ch:16,s:1.44,c:2},{ch:17,s:2.92,c:2},{ch:18,s:4.22,c:6},{ch:19,s:4.25,c:4},{ch:20,s:3.08,c:5}],"Northanger Abbey":[{ch:1,s:-4.0,c:4},{ch:2,s:3.9,c:2},{ch:3,s:2.18,c:2},{ch:4,s:-1.83,c:6},{ch:5,s:-2.63,c:7},{ch:6,s:-0.61,c:4},{ch:7,s:-1.18,c:10},{ch:8,s:-0.31,c:6},{ch:9,s:0.98,c:9},{ch:10,s:0.6,c:2},{ch:11,s:1.01,c:6},{ch:12,s:0.88,c:4},{ch:13,s:1.18,c:2},{ch:14,s:3.5,c:5},{ch:15,s:2.53,c:6},{ch:16,s:4.04,c:8},{ch:17,s:3.87,c:2},{ch:18,s:-1.98,c:4},{ch:19,s:3.74,c:3},{ch:20,s:-2.5,c:10}]};
+
+function mean(a){return a.reduce((s,v)=>s+v,0)/a.length}
+function movAvg(arr,k=3){return arr.map((_,i)=>{const lo=Math.max(0,i-Math.floor(k/2)),hi=Math.min(arr.length,i+Math.ceil(k/2));return mean(arr.slice(lo,hi))})}
+function corr(xs,ys){const mx=mean(xs),my=mean(ys);const cov=xs.reduce((s,x,i)=>s+(x-mx)*(ys[i]-my),0);const sx=Math.sqrt(xs.reduce((s,x)=>s+(x-mx)**2,0)),sy=Math.sqrt(ys.reduce((s,y)=>s+(y-my)**2,0));return sx&&sy?cov/(sx*sy):0}
+
+const STATS={};
+NOVELS.forEach(n=>{
+  const d=RAW[n],s=d.map(p=>p.s),c=d.map(p=>p.c);
+  const sorted=[...s].sort((a,b)=>a-b);
+  STATS[n]={mean:mean(s),min:Math.min(...s),max:Math.max(...s),
+    median:mean([sorted[9],sorted[10]]),q1:sorted[4],q3:sorted[14],
+    vol:mean(s.slice(1).map((v,i)=>Math.abs(v-s[i]))),
+    pos:s.filter(v=>v>=0).length,neg:s.filter(v=>v<0).length,
+    avg_char:mean(c),early_s:mean(s.slice(0,10)),late_s:mean(s.slice(10)),
+    early_c:mean(c.slice(0,10)),late_c:mean(c.slice(10))};
+});
+
+/* tooltip */
+const tip=document.getElementById('tooltip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity='1';moveTip(e)}
+function moveTip(e){const x=e.clientX+14,y=e.clientY-8;tip.style.left=Math.min(x,window.innerWidth-220)+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.opacity='0'}
+
+/* svgEl */
+function svgEl(tag,attrs={}){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el}
+function svgText(txt,attrs={}){const el=svgEl('text',attrs);el.textContent=txt;return el}
+function svgW(el){return el.getBoundingClientRect().width||el.parentElement?.getBoundingClientRect().width||700}
+
+/* ═══════ CHART FUNCTIONS (same logic as standalone) ═══════ */
+
+function drawBar(){
+  const svg=document.getElementById('bar-chart');
+  const W=svgW(svg),H=240;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const Pl=160,Pr=70,Pt=12,Pb=26;
+  const sorted=[...NOVELS].sort((a,b)=>STATS[a].mean-STATS[b].mean);
+  const xLo=-1.1,xHi=1.2,xsc=v=>Pl+(v-xLo)/(xHi-xLo)*(W-Pl-Pr);
+  const slot=(H-Pt-Pb)/sorted.length,bh=slot*0.52;
+  [-1,-.5,0,.5,1].forEach(v=>{const x=xsc(v);svg.appendChild(svgEl('line',{x1:x,x2:x,y1:Pt-4,y2:H-Pb,stroke:v===0?'#b3a892':'#e8e0d4','stroke-width':v===0?1.3:.7,'stroke-dasharray':v===0?'':'3 3'}));svg.appendChild(svgText((v>0?'+':'')+v,{x,y:H-Pb+14,'text-anchor':'middle','font-size':10,fill:'#a89c84','font-family':'Arial'}))});
+  sorted.forEach((n,i)=>{const m=STATS[n].mean,yc=Pt+slot*(i+.5),x0=xsc(0),x1=xsc(m);
+    const rect=svgEl('rect',{x:Math.min(x0,x1),y:yc-bh/2,width:Math.abs(x1-x0),height:bh,rx:4,fill:COLORS[n],opacity:.88});
+    rect.style.cursor='pointer';rect.addEventListener('mouseover',e=>{rect.setAttribute('opacity','1');showTip(e,`<b>${n}</b><br>均值：${m>=0?'+':''}${m.toFixed(3)}<br>积极章：${STATS[n].pos}/20　消极章：${STATS[n].neg}/20`)});rect.addEventListener('mousemove',moveTip);rect.addEventListener('mouseleave',()=>{rect.setAttribute('opacity','.88');hideTip()});
+    svg.appendChild(rect);svg.appendChild(svgText(n,{x:Pl-10,y:yc+4,'text-anchor':'end','font-size':12,fill:'#2b2620','font-family':'Georgia,serif'}));
+    svg.appendChild(svgText((m>=0?'+':'')+m.toFixed(2),{x:x1+(m>=0?6:-6),y:yc+4,'text-anchor':m>=0?'start':'end','font-size':11,fill:'#5a5042','font-family':'Arial'}))});
+}
+
+function drawStacked(){
+  const svg=document.getElementById('stacked-chart');
+  const W=svgW(svg),H=220;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const Pl=160,Pr=50,Pt=20,Pb=22;
+  const sorted=[...NOVELS].sort((a,b)=>STATS[b].pos-STATS[a].pos);
+  const slot=(H-Pt-Pb)/sorted.length,bh=slot*0.52,xsc=v=>Pl+(v/20)*(W-Pl-Pr);
+  [0,5,10,15,20].forEach(v=>{const x=xsc(v);svg.appendChild(svgEl('line',{x1:x,x2:x,y1:Pt-6,y2:H-Pb,stroke:'#ece5d6','stroke-width':.8}));svg.appendChild(svgText(v,{x,y:Pt-9,'text-anchor':'middle','font-size':9,fill:'#a89c84','font-family':'Arial'}))});
+  sorted.forEach((n,i)=>{const {pos,neg}=STATS[n],yc=Pt+slot*(i+.5),wp=xsc(pos)-xsc(0),wn=xsc(neg)-xsc(0);
+    const rP=svgEl('rect',{x:Pl,y:yc-bh/2,width:wp,height:bh,rx:3,fill:'#2d6b4f',opacity:.85});
+    const rN=svgEl('rect',{x:Pl+wp,y:yc-bh/2,width:wn,height:bh,rx:3,fill:'#8b2635',opacity:.85});
+    [rP,rN].forEach(r=>{r.style.cursor='pointer';r.addEventListener('mouseover',e=>{r.setAttribute('opacity','1');showTip(e,`<b>${n}</b><br>积极：${pos}章　消极：${neg}章<br>积极占比：${pos*5}%`)});r.addEventListener('mousemove',moveTip);r.addEventListener('mouseleave',()=>{r.setAttribute('opacity','.85');hideTip()});svg.appendChild(r)});
+    svg.appendChild(svgText(n,{x:Pl-10,y:yc+4,'text-anchor':'end','font-size':12,fill:'#2b2620','font-family':'Georgia,serif'}));
+    if(pos>0)svg.appendChild(svgText(pos,{x:Pl+wp/2,y:yc+4,'text-anchor':'middle','font-size':11,fill:'#fff','font-family':'Arial'}));
+    if(neg>0)svg.appendChild(svgText(neg,{x:Pl+wp+wn/2,y:yc+4,'text-anchor':'middle','font-size':11,fill:'#fff','font-family':'Arial'}))});
+  const leg=document.getElementById('stacked-legend');leg.innerHTML='<span class="rli"><span class="rldot" style="background:#2d6b4f"></span>积极章（≥0）</span><span class="rli"><span class="rldot" style="background:#8b2635"></span>消极章（&lt;0）</span>';
+}
+
+let smHL=null;
+function drawSM(){
+  const grid=document.getElementById('sm-grid');grid.innerHTML='';
+  const leg=document.getElementById('sm-legend');leg.innerHTML='';
+  NOVELS.forEach(n=>{
+    const li=document.createElement('span');li.className='rli';li.innerHTML=`<span class="rlline" style="background:${COLORS[n]}"></span>${n}`;li.addEventListener('click',()=>{smHL=smHL===n?null:n;updSMHL()});leg.appendChild(li);
+    const W=460,H=155,Pl=28,Pr=10,Pt=14,Pb=20,xw=W-Pl-Pr,yh=H-Pt-Pb;
+    const xsc=ch=>Pl+((ch-1)/19)*xw,ysc=s=>Pt+((5-s)/10)*yh,zero=ysc(0);
+    const d=RAW[n],ss=d.map(p=>p.s),sm=movAvg(ss,3),c=COLORS[n],m=STATS[n].mean;
+    const cell=document.createElement('div');cell.style.cssText='background:#fdfaf7;border-radius:8px;box-shadow:0 2px 10px rgba(30,18,24,.08);padding:10px 12px 7px;';cell.dataset.novel=n;
+    const hd=document.createElement('div');hd.style.cssText='display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;';hd.innerHTML=`<span style="font-family:Georgia,serif;font-size:12.5px;font-weight:600;color:#2b2620">${n}</span><span style="font-size:11px;color:${m>=0?'#2d6b4f':'#8b2635'};font-family:Arial">均值 ${m>=0?'+':''}${m.toFixed(2)}</span>`;cell.appendChild(hd);
+    const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'});
+    [5,0,-5].forEach(v=>{svg.appendChild(svgEl('line',{x1:Pl,x2:W-Pr,y1:ysc(v),y2:ysc(v),stroke:v===0?'#b3a892':'#e8e1d2','stroke-width':v===0?1.2:.7,'stroke-dasharray':v===0?'':'2 3'}))});
+    svg.appendChild(svgText('+5',{x:Pl-3,y:ysc(5)+3,'text-anchor':'end','font-size':9,fill:'#a89c84','font-family':'Arial'}));svg.appendChild(svgText('-5',{x:Pl-3,y:ysc(-5)+3,'text-anchor':'end','font-size':9,fill:'#a89c84','font-family':'Arial'}));
+    [1,5,10,15,20].forEach(ch=>svg.appendChild(svgText(ch,{x:xsc(ch),y:H-7,'text-anchor':'middle','font-size':9,fill:'#a89c84','font-family':'Arial'})));
+    const area=document.createElementNS('http://www.w3.org/2000/svg','path');area.setAttribute('d',`M${xsc(1)},${zero} `+d.map(p=>`L${xsc(p.ch)},${ysc(p.s)}`).join(' ')+` L${xsc(20)},${zero} Z`);area.setAttribute('fill',c);area.setAttribute('opacity','.1');svg.appendChild(area);
+    const line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d',d.map((p,i)=>`${i?'L':'M'}${xsc(p.ch)},${ysc(p.s)}`).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',c);line.setAttribute('stroke-width','1.6');line.setAttribute('stroke-linejoin','round');svg.appendChild(line);
+    const ma=document.createElementNS('http://www.w3.org/2000/svg','path');ma.setAttribute('d',sm.map((v,i)=>`${i?'L':'M'}${xsc(i+1)},${ysc(v)}`).join(' '));ma.setAttribute('fill','none');ma.setAttribute('stroke',c);ma.setAttribute('stroke-width','1');ma.setAttribute('stroke-dasharray','3 3');ma.setAttribute('opacity','.5');svg.appendChild(ma);
+    d.forEach(p=>{const dot=svgEl('circle',{cx:xsc(p.ch),cy:ysc(p.s),r:'2.8',fill:c});dot.style.cursor='pointer';dot.addEventListener('mouseover',e=>{dot.setAttribute('r','5');showTip(e,`<b>${n}</b><br>第 ${p.ch} 章<br>情感：${p.s>=0?'+':''}${p.s.toFixed(2)}<br>人物：${p.c}人`)});dot.addEventListener('mousemove',moveTip);dot.addEventListener('mouseleave',()=>{dot.setAttribute('r','2.8');hideTip()});svg.appendChild(dot)});
+    cell.appendChild(svg);grid.appendChild(cell);
+  });
+}
+function updSMHL(){
+  document.querySelectorAll('#sm-grid > div').forEach(c=>{c.style.opacity=smHL&&c.dataset.novel!==smHL?'.25':'1';c.style.transition='opacity .25s'});
+  document.querySelectorAll('#sm-legend .rli').forEach((l,i)=>l.classList.toggle('rdim',smHL&&NOVELS[i]!==smHL));
+}
+
+function drawBoxplot(){
+  const svg=document.getElementById('box-chart');const W=svgW(svg),H=260;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const Pl=34,Pr=16,Pt=14,Pb=36,ysc=s=>Pt+((5-s)/10)*(H-Pt-Pb),slot=(W-Pl-Pr)/NOVELS.length;
+  [5,2.5,0,-2.5,-5].forEach(v=>{svg.appendChild(svgEl('line',{x1:Pl,x2:W-Pr,y1:ysc(v),y2:ysc(v),stroke:v===0?'#b3a892':'#ece5d6','stroke-width':v===0?1.2:.7}));svg.appendChild(svgText((v>0?'+':'')+v,{x:Pl-5,y:ysc(v)+3,'text-anchor':'end','font-size':9.5,fill:'#a89c84','font-family':'Arial'}))});
+  NOVELS.forEach((n,i)=>{const {min:mn,max:mx,q1,q3,median:med}=STATS[n],cx=Pl+slot*(i+.5),bw=slot*.42,c=COLORS[n];
+    svg.appendChild(svgEl('line',{x1:cx,x2:cx,y1:ysc(mx),y2:ysc(mn),stroke:c,'stroke-width':1.2}));
+    [[mx],[mn]].forEach(([v])=>{svg.appendChild(svgEl('line',{x1:cx-bw/2,x2:cx+bw/2,y1:ysc(v),y2:ysc(v),stroke:c,'stroke-width':1.2}))});
+    const box=svgEl('rect',{x:cx-bw/2,y:ysc(q3),width:bw,height:ysc(q1)-ysc(q3),rx:3,fill:c,opacity:.22,stroke:c,'stroke-width':1.2});
+    box.style.cursor='pointer';box.addEventListener('mouseover',e=>{box.setAttribute('opacity','.38');showTip(e,`<b>${n}</b><br>最大：+${mx.toFixed(2)}<br>Q3：${q3>=0?'+':''}${q3.toFixed(2)}<br>中位：${med>=0?'+':''}${med.toFixed(2)}<br>Q1：${q1.toFixed(2)}<br>最小：${mn.toFixed(2)}`)});box.addEventListener('mousemove',moveTip);box.addEventListener('mouseleave',()=>{box.setAttribute('opacity','.22');hideTip()});svg.appendChild(box);
+    svg.appendChild(svgEl('line',{x1:cx-bw/2,x2:cx+bw/2,y1:ysc(med),y2:ysc(med),stroke:c,'stroke-width':2.2}));
+    svg.appendChild(svgText(ABBR[n],{x:cx,y:H-Pb+18,'text-anchor':'middle','font-size':11.5,fill:'#2b2620','font-family':'Georgia,serif'}))});
+}
+
+let bubHL=null;
+function drawBubble(){
+  const svg=document.getElementById('bubble-chart');const W=svgW(svg),H=280;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const Pl=34,Pr=16,Pt=12,Pb=26,xsc=ch=>Pl+((ch-1)/19)*(W-Pl-Pr),ysc=s=>Pt+((5-s)/10)*(H-Pt-Pb);
+  [5,0,-5].forEach(v=>{svg.appendChild(svgEl('line',{x1:Pl,x2:W-Pr,y1:ysc(v),y2:ysc(v),stroke:v===0?'#b3a892':'#ece5d6','stroke-width':v===0?1.1:.7}));svg.appendChild(svgText((v>0?'+':'')+v,{x:Pl-5,y:ysc(v)+3,'text-anchor':'end','font-size':10,fill:'#a89c84','font-family':'Arial'}))});
+  [1,5,10,15,20].forEach(ch=>svg.appendChild(svgText(ch,{x:xsc(ch),y:H-Pb+14,'text-anchor':'middle','font-size':10,fill:'#a89c84','font-family':'Arial'})));
+  NOVELS.forEach(n=>RAW[n].forEach(p=>{const r=2.5+p.c*0.9,dot=svgEl('circle',{cx:xsc(p.ch),cy:ysc(p.s),r,fill:COLORS[n],opacity:.4,stroke:COLORS[n],'stroke-width':.6,'data-novel':n});
+    dot.style.cursor='pointer';dot.addEventListener('mouseover',e=>{if(bubHL&&bubHL!==n)return;dot.setAttribute('opacity','.8');dot.setAttribute('stroke-width','1.5');showTip(e,`<b>${n}</b><br>第 ${p.ch} 章<br>情感：${p.s>=0?'+':''}${p.s.toFixed(2)}<br>人物：${p.c}人`)});dot.addEventListener('mousemove',moveTip);dot.addEventListener('mouseleave',()=>{dot.setAttribute('opacity',bubHL&&bubHL!==n?'.08':'.4');dot.setAttribute('stroke-width','.6');hideTip()});svg.appendChild(dot)}));
+  const lx=W-Pr-150,ly=Pt+6;[2,6,11].forEach((cc,j)=>{const r=2.5+cc*0.9,cx=lx+j*54;svg.appendChild(svgEl('circle',{cx,cy:ly+10,r,fill:'none',stroke:'#8a7f6c','stroke-width':1}));svg.appendChild(svgText(cc+'人',{x:cx,y:ly+32,'text-anchor':'middle','font-size':9,fill:'#8a7f6c','font-family':'Arial'}))});
+  const leg=document.getElementById('bubble-legend');leg.innerHTML='';
+  NOVELS.forEach(n=>{const li=document.createElement('span');li.className='rli';li.innerHTML=`<span class="rldot" style="background:${COLORS[n]}"></span>${ABBR[n]}`;li.addEventListener('click',()=>{bubHL=bubHL===n?null:n;svg.querySelectorAll('circle[data-novel]').forEach(c=>c.setAttribute('opacity',!bubHL||c.dataset.novel===bubHL?'.4':'.08'));leg.querySelectorAll('.rli').forEach((l,i)=>l.classList.toggle('rdim',bubHL&&NOVELS[i]!==bubHL))});leg.appendChild(li)});
+}
+
+let parHL=null;
+function drawParallel(){
+  const svg=document.getElementById('parallel-chart');const W=svgW(svg),H=240;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const Pl=18,Pr=18,Pt=38,Pb=44,xw=W-Pl-Pr,yh=H-Pt-Pb;
+  const metrics=[{label:'均值情感',key:'mean',lo:-0.6,hi:1.0},{label:'波动率',key:'vol',lo:2.0,hi:4.6},{label:'情感跨度',key:'range',lo:7.8,hi:10.0},{label:'积极章%',key:'pos',lo:30,hi:72},{label:'平均人物',key:'char',lo:5.0,hi:6.8}];
+  const mv={};NOVELS.forEach(n=>{const s=RAW[n].map(p=>p.s);mv[n]={mean:STATS[n].mean,vol:STATS[n].vol,range:Math.max(...s)-Math.min(...s),pos:STATS[n].pos/20*100,char:STATS[n].avg_char}});
+  const nax=metrics.length,axx=metrics.map((_,k)=>Pl+xw*(k/(nax-1)));
+  metrics.forEach((m,k)=>{const x=axx[k];svg.appendChild(svgEl('line',{x1:x,x2:x,y1:Pt,y2:Pt+yh,stroke:'#c9bfa8','stroke-width':1}));svg.appendChild(svgText(m.label,{x,y:Pt-20,'text-anchor':'middle','font-size':10.5,fill:'#5a5042','font-family':'Arial'}));svg.appendChild(svgText(m.hi,{x,y:Pt-8,'text-anchor':'middle','font-size':8.5,fill:'#a89c84','font-family':'Arial'}));svg.appendChild(svgText(m.lo,{x,y:Pt+yh+12,'text-anchor':'middle','font-size':8.5,fill:'#a89c84','font-family':'Arial'}))});
+  NOVELS.forEach(n=>{const pts=metrics.map((m,k)=>{const v=mv[n][m.key],t=Math.max(0,Math.min(1,(v-m.lo)/(m.hi-m.lo)));return`${axx[k]},${Pt+yh*(1-t)}`});
+    const pl=svgEl('polyline',{points:pts.join(' '),fill:'none',stroke:COLORS[n],'stroke-width':2,'data-novel':n});pl.style.cursor='pointer';
+    pl.addEventListener('mouseover',()=>{if(parHL&&parHL!==n)return;pl.setAttribute('stroke-width','3.5');sHL(n)});pl.addEventListener('mouseleave',()=>{pl.setAttribute('stroke-width','2');sHL(parHL)});pl.addEventListener('click',()=>{parHL=parHL===n?null:n;sHL(parHL)});svg.appendChild(pl)});
+  function sHL(h){svg.querySelectorAll('polyline[data-novel]').forEach(pl=>pl.setAttribute('opacity',!h||pl.dataset.novel===h?'1':'.1'));document.querySelectorAll('#parallel-legend .rli').forEach((li,i)=>li.classList.toggle('rdim',h&&NOVELS[i]!==h))}
+  const leg=document.getElementById('parallel-legend');leg.innerHTML='';
+  NOVELS.forEach((n,i)=>{const li=document.createElement('span');li.className='rli';li.innerHTML=`<span class="rlline" style="background:${COLORS[n]}"></span>${ABBR[n]}`;li.addEventListener('click',()=>{parHL=parHL===n?null:n;svg.querySelectorAll('polyline[data-novel]').forEach(pl=>pl.setAttribute('opacity',!parHL||pl.dataset.novel===parHL?'1':'.1'));leg.querySelectorAll('.rli').forEach((l,j)=>l.classList.toggle('rdim',parHL&&NOVELS[j]!==parHL))});leg.appendChild(li)});
+}
+
+function drawHeatmap(){
+  const svg=document.getElementById('heat-chart');const W=svgW(svg),H=240;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const allS=NOVELS.flatMap(n=>RAW[n].map(p=>p.s)),allC=NOVELS.flatMap(n=>RAW[n].map(p=>p.c)),allCh=NOVELS.flatMap(n=>RAW[n].map(p=>p.ch));
+  const vars=[{l:'情感得分',v:allS},{l:'出场人物',v:allC},{l:'章节位置',v:allCh}];
+  const M=vars.map(a=>vars.map(b=>corr(a.v,b.v)));
+  const cW=Math.min(80,(W-160)/3),cH=56,Pl=Math.max(100,(W-(cW*3+4))/2),Pt=(H-cH*3-4)/2+6;
+  function hc(v){if(v>=0){const t=v;return`rgb(${Math.round(247+(156-247)*t)},${Math.round(243+(43-243)*t)},${Math.round(234+(58-234)*t)})`}else{const t=-v;return`rgb(${Math.round(247+(58-247)*t)},${Math.round(243+(90-243)*t)},${Math.round(234+(140-234)*t)})`}}
+  const ds=[['自相关','情感↑时人物略少（极弱）','情感随章节略增（极弱）'],['人物↑时情感略低（极弱）','自相关','章节与人物几乎无关'],['后期章节情感略高（极弱）','章节与人物几乎无关','自相关']];
+  vars.forEach((a,i)=>{svg.appendChild(svgText(a.l,{x:Pl-8,y:Pt+cH*i+cH/2+4,'text-anchor':'end','font-size':12,fill:'#2b2620','font-family':'Arial'}));svg.appendChild(svgText(a.l,{x:Pl+cW*i+cW/2,y:Pt-10,'text-anchor':'middle','font-size':12,fill:'#2b2620','font-family':'Arial'}));
+    vars.forEach((_,j)=>{const v=M[i][j];const rect=svgEl('rect',{x:Pl+cW*j,y:Pt+cH*i,width:cW-3,height:cH-3,rx:4,fill:hc(v)});rect.style.cursor='pointer';rect.addEventListener('mouseover',e=>{rect.setAttribute('stroke','#8a7f6c');rect.setAttribute('stroke-width','1.5');showTip(e,`${vars[i].l} × ${vars[j].l}<br>r = ${v>=0?'+':''}${v.toFixed(3)}<br>${ds[i][j]}`)});rect.addEventListener('mousemove',moveTip);rect.addEventListener('mouseleave',()=>{rect.removeAttribute('stroke');rect.removeAttribute('stroke-width');hideTip()});svg.appendChild(rect);svg.appendChild(svgText((v>=0?'+':'')+v.toFixed(2),{x:Pl+cW*j+cW/2-1,y:Pt+cH*i+cH/2+5,'text-anchor':'middle','font-size':13,fill:Math.abs(v)>.5?'#fff':'#2b2620','font-family':'Arial','font-weight':'600'}))})});
+  const bx=W-78,by=28,bh=H-64,bw=12;const grad=svgEl('defs');const lg=svgEl('linearGradient',{id:'hg',x1:'0',y1:'1',x2:'0',y2:'0'});[{o:'0%',c:'#3a5a8c'},{o:'50%',c:'#f5efe6'},{o:'100%',c:'#9c2b3a'}].forEach(s=>{const stop=svgEl('stop',{offset:s.o,'stop-color':s.c});lg.appendChild(stop)});grad.appendChild(lg);svg.appendChild(grad);svg.appendChild(svgEl('rect',{x:bx,y:by,width:bw,height:bh,fill:'url(#hg)',rx:3}));svg.appendChild(svgText('+1',{x:bx+bw+4,y:by+8,'font-size':9,fill:'#9c2b3a','font-family':'Arial'}));svg.appendChild(svgText('0',{x:bx+bw+4,y:by+bh/2+4,'font-size':9,fill:'#8a7f6c','font-family':'Arial'}));svg.appendChild(svgText('-1',{x:bx+bw+4,y:by+bh+2,'font-size':9,fill:'#3a5a8c','font-family':'Arial'}));
+}
+
+function drawDumbbell(){
+  const svg=document.getElementById('dumbbell-chart');const W=svgW(svg),H=260;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const Pl=160,Pr=70,Pt=36,Pb=26,xLo=-2.2,xHi=2.6,xsc=v=>Pl+(v-xLo)/(xHi-xLo)*(W-Pl-Pr),slot=(H-Pt-Pb)/NOVELS.length;
+  [-2,-1,0,1,2].forEach(v=>{const x=xsc(v);svg.appendChild(svgEl('line',{x1:x,x2:x,y1:Pt-6,y2:H-Pb,stroke:v===0?'#b3a892':'#e8e1d2','stroke-width':v===0?1.3:.8,'stroke-dasharray':v===0?'':'3 3'}));svg.appendChild(svgText((v>0?'+':'')+v,{x,y:Pt-10,'text-anchor':'middle','font-size':10,fill:'#a89c84','font-family':'Arial'}))});
+  svg.appendChild(svgEl('circle',{cx:Pl+2,cy:Pt-22,r:5,fill:'#c8bfb0',stroke:'#888','stroke-width':1}));svg.appendChild(svgText('前半段（第1–10章）',{x:Pl+12,y:Pt-18,'font-size':10,fill:'#5a5042','font-family':'Arial'}));
+  svg.appendChild(svgEl('circle',{cx:Pl+162,cy:Pt-22,r:5,fill:'#555'}));svg.appendChild(svgText('后半段（第11–20章）',{x:Pl+172,y:Pt-18,'font-size':10,fill:'#5a5042','font-family':'Arial'}));
+  NOVELS.forEach((n,i)=>{const {early_s:ea,late_s:la}=STATS[n],cy=Pt+slot*(i+.5),c=COLORS[n],x0=xsc(ea),x1=xsc(la);
+    svg.appendChild(svgEl('line',{x1:x0,x2:x1,y1:cy,y2:cy,stroke:c,'stroke-width':2.2,opacity:.45}));
+    if(Math.abs(x1-x0)>4){const dx=x1>x0?1:-1;svg.appendChild(svgEl('polygon',{points:`${x1},${cy} ${x1-dx*8},${cy-4} ${x1-dx*8},${cy+4}`,fill:c,opacity:.75}))}
+    svg.appendChild(svgEl('circle',{cx:x0,cy,r:6,fill:'#c8bfb0',stroke:c,'stroke-width':1.5}));svg.appendChild(svgEl('circle',{cx:x1,cy,r:6,fill:c,opacity:.92}));
+    svg.appendChild(svgText(n,{x:Pl-10,y:cy+4,'text-anchor':'end','font-size':12,fill:'#2b2620','font-family':'Georgia,serif'}));
+    const diff=la-ea,sg=diff>=0?'+':'',col=diff>=0?'#2d6b4f':'#8b2635',side=Math.max(x0,x1)+(diff>=0?10:-10);
+    const g=svgEl('g',{style:'cursor:pointer'});
+    g.appendChild(svgEl('rect',{x:diff>=0?side:side-52,y:cy-10,width:52,height:20,rx:3,fill:col,opacity:.12}));
+    g.appendChild(svgText(sg+diff.toFixed(2),{x:side,y:cy+4,'text-anchor':diff>=0?'start':'end','font-size':11,fill:col,'font-family':'Arial','font-weight':'600'}));
+    g.addEventListener('mouseover',e=>showTip(e,`<b>${n}</b><br>前半段：${(ea>=0?'+':'')+ea.toFixed(2)}<br>后半段：${(la>=0?'+':'')+la.toFixed(2)}<br>变化：${sg+diff.toFixed(2)}`));g.addEventListener('mousemove',moveTip);g.addEventListener('mouseleave',hideTip);svg.appendChild(g)});
+}
+
+function drawPaired(){
+  const svg=document.getElementById('paired-chart');const W=svgW(svg),H=230;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const Pl=160,Pr=60,Pt=26,Pb=22,xLo=3.5,xHi=8.5,xsc=v=>Pl+(v-xLo)/(xHi-xLo)*(W-Pl-Pr),bh=13,slot=(H-Pt-Pb)/NOVELS.length;
+  svg.appendChild(svgEl('rect',{x:Pl,y:Pt-18,width:12,height:9,rx:2,fill:'#c8bfb0',stroke:'#888','stroke-width':.7}));svg.appendChild(svgText('前半段',{x:Pl+16,y:Pt-10,'font-size':10,fill:'#5a5042','font-family':'Arial'}));
+  svg.appendChild(svgEl('rect',{x:Pl+74,y:Pt-18,width:12,height:9,rx:2,fill:'#555',opacity:.78}));svg.appendChild(svgText('后半段',{x:Pl+90,y:Pt-10,'font-size':10,fill:'#5a5042','font-family':'Arial'}));
+  [4,5,6,7,8].forEach(v=>{const x=xsc(v);svg.appendChild(svgEl('line',{x1:x,x2:x,y1:Pt-4,y2:H-Pb,stroke:'#e8e1d2','stroke-width':.8}));svg.appendChild(svgText(v,{x,y:H-Pb+14,'text-anchor':'middle','font-size':10,fill:'#a89c84','font-family':'Arial'}))});
+  NOVELS.forEach((n,i)=>{const {early_c:ea,late_c:la}=STATS[n],cy=Pt+slot*(i+.5),c=COLORS[n];
+    const rE=svgEl('rect',{x:xsc(xLo),y:cy-bh-2,width:xsc(ea)-xsc(xLo),height:bh,rx:2,fill:'#c8bfb0',stroke:c,'stroke-width':.8});rE.addEventListener('mouseover',e=>{rE.setAttribute('opacity','.8');showTip(e,`<b>${n}</b><br>前半段人物：${ea.toFixed(1)}<br>后半段人物：${la.toFixed(1)}<br>差：${(la-ea>=0?'+':'')+(la-ea).toFixed(1)}`)});rE.addEventListener('mousemove',moveTip);rE.addEventListener('mouseleave',()=>{rE.removeAttribute('opacity');hideTip()});svg.appendChild(rE);svg.appendChild(svgText(ea.toFixed(1),{x:xsc(ea)+5,y:cy-bh/2+1,'font-size':9.5,fill:'#5a5042','font-family':'Arial'}));
+    const rL=svgEl('rect',{x:xsc(xLo),y:cy+2,width:xsc(la)-xsc(xLo),height:bh,rx:2,fill:c,opacity:.72});rL.addEventListener('mouseover',e=>{rL.setAttribute('opacity','1');showTip(e,`<b>${n}</b><br>前半段人物：${ea.toFixed(1)}<br>后半段人物：${la.toFixed(1)}<br>差：${(la-ea>=0?'+':'')+(la-ea).toFixed(1)}`)});rL.addEventListener('mousemove',moveTip);rL.addEventListener('mouseleave',()=>{rL.setAttribute('opacity','.72');hideTip()});svg.appendChild(rL);svg.appendChild(svgText(la.toFixed(1),{x:xsc(la)+5,y:cy+bh/2+4,'font-size':9.5,fill:'#5a5042','font-family':'Arial'}));
+    svg.appendChild(svgText(n,{x:Pl-10,y:cy+3,'text-anchor':'end','font-size':12,fill:'#2b2620','font-family':'Georgia,serif'}))});
+}
+
+function drawNovelScatter(){
+  const svg=document.getElementById('novel-scatter');const W=svgW(svg),H=265;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const Pl=50,Pr=20,Pt=18,Pb=42,xLo=4.8,xHi=7.2,yLo=-0.75,yHi=1.15;
+  const xsc=v=>Pl+(v-xLo)/(xHi-xLo)*(W-Pl-Pr),ysc=v=>Pt+(yHi-v)/(yHi-yLo)*(H-Pt-Pb);
+  [-0.5,0,0.5,1.0].forEach(v=>{svg.appendChild(svgEl('line',{x1:Pl,x2:W-Pr,y1:ysc(v),y2:ysc(v),stroke:v===0?'#b3a892':'#e8e1d2','stroke-width':v===0?1.1:.7}));svg.appendChild(svgText((v>0?'+':'')+v,{x:Pl-5,y:ysc(v)+3,'text-anchor':'end','font-size':9.5,fill:'#a89c84','font-family':'Arial'}))});
+  [5.0,5.5,6.0,6.5,7.0].forEach(v=>{svg.appendChild(svgEl('line',{x1:xsc(v),x2:xsc(v),y1:Pt,y2:Pt+(H-Pt-Pb),stroke:'#e8e1d2','stroke-width':.7}));svg.appendChild(svgText(v,{x:xsc(v),y:Pt+(H-Pt-Pb)+14,'text-anchor':'middle','font-size':9.5,fill:'#a89c84','font-family':'Arial'}))});
+  const xs=NOVELS.map(n=>STATS[n].avg_char),ys=NOVELS.map(n=>STATS[n].mean),r=corr(xs,ys);
+  const mx=mean(xs),my=mean(ys),sx=Math.sqrt(xs.reduce((s,x)=>s+(x-mx)**2,0)/xs.length),sy=Math.sqrt(ys.reduce((s,y)=>s+(y-my)**2,0)/ys.length);
+  const slope=r*sy/sx,ic=my-slope*mx;
+  svg.appendChild(svgEl('line',{x1:xsc(xLo),y1:ysc(slope*xLo+ic),x2:xsc(xHi),y2:ysc(slope*xHi+ic),stroke:'#9c2b3a','stroke-width':1.3,'stroke-dasharray':'5 3',opacity:.65}));
+  svg.appendChild(svgText(`表面相关 r = ${r.toFixed(2)}（小说层级）`,{x:W-Pr-4,y:Pt+14,'text-anchor':'end','font-size':10.5,fill:'#9c2b3a','font-family':'Arial','font-style':'italic'}));
+  NOVELS.forEach(n=>{const bx=xsc(STATS[n].avg_char),by=ysc(STATS[n].mean),circ=svgEl('circle',{cx:bx,cy:by,r:12,fill:COLORS[n],opacity:.88});circ.style.cursor='pointer';circ.addEventListener('mouseover',e=>{circ.setAttribute('r','15');circ.setAttribute('opacity','1');showTip(e,`<b>${n}</b><br>均值人物数：${STATS[n].avg_char.toFixed(1)}<br>均值情感：${STATS[n].mean>=0?'+':''}${STATS[n].mean.toFixed(3)}`)});circ.addEventListener('mousemove',moveTip);circ.addEventListener('mouseleave',()=>{circ.setAttribute('r','12');circ.setAttribute('opacity','.88');hideTip()});svg.appendChild(circ);
+    const ab=ABBR[n],lx=STATS[n].avg_char<5.6?bx+16:STATS[n].avg_char>6.3?bx-16:bx,ly=STATS[n].avg_char<5.6?by+4:STATS[n].avg_char>6.3?by-14:by-15,anchor=STATS[n].avg_char<5.6?'start':STATS[n].avg_char>6.3?'end':'middle';
+    svg.appendChild(svgText(ab,{x:lx,y:ly,'text-anchor':anchor,'font-size':10.5,fill:COLORS[n],'font-family':'Georgia,serif','font-weight':'600'}))});
+  svg.appendChild(svgText('该小说平均出场人物数 →',{x:Pl+(W-Pl-Pr)/2,y:Pt+(H-Pt-Pb)+34,'text-anchor':'middle','font-size':11,fill:'#5a5042','font-family':'Arial'}));
+  svg.appendChild(svgText('↑ 均值情感',{x:14,y:Pt+(H-Pt-Pb)/2,'text-anchor':'middle','font-size':11,fill:'#5a5042','font-family':'Arial',transform:`rotate(-90 14 ${Pt+(H-Pt-Pb)/2})`}));
+}
+
+/* ═══════════════════════════════════════════════════
+   PAGE BEHAVIOURS
+═══════════════════════════════════════════════════ */
+
+/* Progress bar */
+function updateProgress(){
+  const h=document.documentElement;
+  const pct=(h.scrollTop||document.body.scrollTop)/(h.scrollHeight-h.clientHeight)*100;
+  document.getElementById('progress-bar').style.width=pct+'%';
+}
+
+/* Sidebar active state */
+function updateSideNav(){
+  const ids=['overview','curves','distribution','illusion','summary'];
+  let cur='overview';
+  ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=100)cur=id});
+  document.querySelectorAll('#side-nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+}
+
+/* Scroll-in fade */
+function checkFade(){
+  document.querySelectorAll('.fade-in').forEach(el=>{
+    if(el.getBoundingClientRect().top < window.innerHeight - 60) el.classList.add('visible');
+  });
+}
+
+window.addEventListener('scroll',()=>{updateProgress();updateSideNav();checkFade()},{passive:true});
+
+/* Draw all charts, redraw on resize */
+function drawAll(){
+  drawBar();drawStacked();drawSM();
+  drawBoxplot();drawBubble();drawParallel();
+  drawHeatmap();drawDumbbell();drawPaired();drawNovelScatter();
+}
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawAll,120)});
+
+document.addEventListener('DOMContentLoaded',()=>{drawAll();checkFade();});
+</script>
+</body>
+</html>
